@@ -18,7 +18,13 @@ test('restore only valid preferences and preserve an explicit false', () => {
   for (const wpm of [149, 151, 800, null, '250']) {
     assert.deepEqual(preferences({ wpm, red: 1, period: -1, comma: 0, theme: 'unknown' }), defaults);
   }
-  const saved = { wpm: 750, comma: 1, period: 2.5, red: false, alignment: 'word', theme: 'dark' };
+  const saved = { language: 'en', wpm: 750, comma: 1, period: 2.5, red: false, alignment: 'word', theme: 'dark' };
   assert.deepEqual(preferences({ ...saved, text: 'unrelated' }), saved);
   assert.equal(preferences({ wpm: 150 }).wpm, 150);
+});
+
+test('default to Italian for new profiles, legacy settings and unknown languages', () => {
+  for (const language of [undefined, 'it', 'unknown', null]) {
+    assert.equal(preferences({ language, wpm: 300 }).language, 'it');
+  }
 });
