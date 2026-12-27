@@ -1,5 +1,6 @@
 const paths = {
   close: 'M6 6l12 12M18 6 6 18',
+  focus: 'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   settings: 'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   previous: 'M5 5v14M19 5 9 12l10 7Z',
   next: 'M19 5v14M5 5l10 7-10 7Z',
@@ -19,6 +20,7 @@ export const template = `
       RSVP
     </div>
     <h1 id="headline"></h1>
+    <button id="focus" data-label="focus" data-key="F" aria-keyshortcuts="F" aria-pressed="false">${icon('focus')}</button>
     <button id="options" aria-controls="settings" aria-expanded="false" data-label="options" data-title="options">${icon('settings')}</button>
     <button id="close" data-label="close" data-key="Esc">${icon('close')}</button>
   </header>
@@ -36,6 +38,19 @@ export const template = `
     <label><span data-i18n="period"></span><select id="period"></select></label>
     <button id="studies" data-i18n="studies"></button>
     <p id="studiesStatus" role="status"></p>
+    <fieldset>
+      <legend data-i18n="focus"></legend>
+      <label><span data-i18n="focusSize"></span><select id="focusSize"></select></label>
+      <label><span data-i18n="focusBackground"></span><select id="focusBackground">
+        <option value="theme" data-i18n="matchTheme"></option>
+        <option value="ivory" data-i18n="ivory"></option>
+        <option value="charcoal" data-i18n="charcoal"></option>
+        <option value="black" data-i18n="black"></option>
+      </select></label>
+      <label><input id="guides" type="checkbox"><span data-i18n="guides"></span></label>
+      <label><input id="fullscreen" type="checkbox"><span data-i18n="fullscreen"></span></label>
+      <label><input id="hideCursor" type="checkbox"><span data-i18n="hideCursor"></span></label>
+    </fieldset>
   </div>
   <p id="notice" role="status" hidden></p>
   <main>
@@ -89,9 +104,11 @@ export const template = `
       </div>
     </div>
     <footer>
+      <span data-i18n="focusTip"></span>
       <span><kbd data-i18n="space"></kbd> <span data-i18n="toggle"></span></span>
       <span><kbd>←</kbd> <kbd>→</kbd> <span data-i18n="sentence"></span></span>
       <span><kbd>↓</kbd> <kbd>↑</kbd> <span data-i18n="pace"></span></span>
+      <span><kbd>F</kbd> <span data-i18n="focus"></span></span>
     </footer>
   </main>
 </dialog>`;

@@ -64,8 +64,8 @@ async function click(page, id) {
 }
 
 async function press(page, code) {
-  const keys = { Space: 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, Escape: 27 };
-  const key = code === 'Space' ? ' ' : code;
+  const keys = { Space: 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Escape: 27, KeyF: 70 };
+  const key = code === 'Space' ? ' ' : code === 'KeyF' ? 'f' : code;
   for (const type of ['rawKeyDown', 'keyUp']) {
     await page.command('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keys[code] });
   }
@@ -92,6 +92,27 @@ async function screenshot(page, name) {
   await mkdir(process.env.RSVP_SCREENSHOTS, { recursive: true });
   const { data } = await page.command('Page.captureScreenshot', { format: 'png' });
   await writeFile(resolve(process.env.RSVP_SCREENSHOTS, name + '.png'), Buffer.from(data, 'base64'));
+}
+
+async function checkWordPixels(page) {
+  const clip = await reader(page, root => {
+    const { x, y, width, height } = root.getElementById('word').getBoundingClientRect();
+    return { x, y, width, height, scale: 1 };
+  });
+  const { data } = await page.command('Page.captureScreenshot', { format: 'png', clip });
+  const contrast = await page.evaluate(`(async () => {
+    const image = await createImageBitmap(new Blob([Uint8Array.fromBase64('${data}')], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    const pixels = canvas.getImageData(0, 0, image.width, image.height).data;
+    let min = 255, max = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      min = Math.min(min, pixels[i + 1]);
+      max = Math.max(max, pixels[i + 1]);
+    }
+    return max - min;
+  })()`);
+  assert.ok(contrast > 80, 'the word must be painted above the full-screen backdrop');
 }
 
 async function adapterPage(t) {
@@ -122,7 +143,7 @@ test('Browser adapter', async t => {
   await page.evaluate(`import('/tests/ilpost.js').then(({ runAdapterTests }) => runAdapterTests())`);
 });
 
-test('Unpacked extension', async t => {
+async function installReader(t) {
   const browser = await launchChrome(t);
   const { id } = await browser.send('Extensions.loadUnpacked', { path: extension });
   await eventually(async () => {
@@ -146,7 +167,126 @@ test('Unpacked extension', async t => {
   }
   const closed = page => eventually(() => page.evaluate('!document.querySelector("#rsvp-reader")'),
     'the reader to close');
+  return { browser, id, page, trigger, openReader, closed };
+}
 
+test('Focus mode keeps the word centered, hides controls and remembers the guides', async t => {
+  const { page, openReader, closed } = await installReader(t);
+  await page.navigate(article);
+  await openReader(page);
+  const focus = () => reader(page, root => root.getElementById('focus').getAttribute('aria-pressed'));
+  const full = () => page.evaluate('document.fullscreenElement?.id === "rsvp-reader"');
+  async function checkStage({ guides, hideCursor }) {
+    const state = await reader(page, root => {
+      const dialog = root.querySelector('dialog');
+      const stage = root.querySelector('.stage');
+      const word = root.getElementById('word');
+      const bounds = word.getBoundingClientRect();
+      const pivot = root.getElementById('pivot').getBoundingClientRect();
+      return {
+        viewport: dialog.clientWidth === innerWidth && dialog.clientHeight === innerHeight,
+        centered: Math.abs(pivot.x + pivot.width / 2 - innerWidth / 2) < 1 &&
+          Math.abs(bounds.y + bounds.height / 2 - innerHeight / 2) < 1,
+        fits: bounds.left >= 0 && bounds.right <= innerWidth,
+        content: dialog.innerText.trim(),
+        word: word.innerText,
+        cursor: getComputedStyle(word).cursor,
+        lines: getComputedStyle(stage).backgroundImage,
+        ticks: ['::before', '::after'].map(pseudo => {
+          const style = getComputedStyle(stage, pseudo);
+          return style.display !== 'none' && style.content !== 'none' && parseFloat(style.height) > 0;
+        })
+      };
+    });
+    assert.equal(state.content, state.word);
+    assert.ok(state.viewport && state.fits && state.centered, JSON.stringify(state));
+    assert.equal(state.lines, 'none');
+    assert.deepEqual(state.ticks, [guides, guides]);
+    assert.equal(state.cursor === 'none', hideCursor);
+    assert.equal(await visible(page, 'play'), false);
+  }
+
+  assert.equal(await focus(), 'false');
+  await click(page, 'options');
+  await select(page, 'alignment', 'letter');
+  await select(page, 'wpm', '150');
+  assert.equal(await value(page, 'focusSize'), '72');
+  await click(page, 'options');
+  await press(page, 'KeyF');
+  assert.equal(await focus(), 'true');
+  assert.equal(await text(page, 'word'), 'Maple');
+  await press(page, 'Space');
+  await checkStage({ guides: false, hideCursor: true });
+  await screenshot(page, 'word-only');
+  await click(page, 'word');
+  assert.equal(await label(page), 'Riprendi');
+  assert.ok(await visible(page, 'context'));
+  await press(page, 'ArrowUp');
+  assert.equal(await value(page, 'wpm'), '175');
+  await press(page, 'ArrowRight');
+  assert.equal(await text(page, 'word'), 'Lantern');
+  await click(page, 'options');
+  await select(page, 'focusSize', '96');
+  await select(page, 'focusBackground', 'black');
+  await click(page, 'guides');
+  await click(page, 'hideCursor');
+  await screenshot(page, 'focus-settings');
+  await click(page, 'options');
+  await click(page, 'word');
+  assert.equal(await label(page), 'Pausa');
+  await checkStage({ guides: true, hideCursor: false });
+  assert.equal(await reader(page, root => getComputedStyle(root.getElementById('word')).fontSize), '96px');
+  assert.equal(await reader(page, root => getComputedStyle(root.querySelector('dialog')).backgroundColor), 'rgb(0, 0, 0)');
+  await screenshot(page, 'guided');
+  await press(page, 'Space');
+  const position = await text(page, 'count');
+  await press(page, 'Escape');
+  assert.equal(await focus(), 'false');
+  assert.equal(await text(page, 'count'), position);
+  await click(page, 'focus');
+  await click(page, 'close');
+  await closed(page);
+  await openReader(page);
+  assert.equal(await focus(), 'true');
+  assert.equal(await value(page, 'focusSize'), '96');
+  await page.command('Emulation.setDeviceMetricsOverride', {
+    width: 375, height: 812, deviceScaleFactor: 1, mobile: false
+  });
+  await click(page, 'options');
+  await screenshot(page, 'focus-narrow');
+  await click(page, 'hideCursor');
+  await click(page, 'options');
+  await press(page, 'Space');
+  await checkStage({ guides: true, hideCursor: true });
+  await press(page, 'KeyF');
+  assert.equal(await label(page), 'Pausa');
+  assert.ok(await visible(page, 'play'));
+  await press(page, 'Space');
+  await page.command('Emulation.clearDeviceMetricsOverride');
+  await click(page, 'options');
+  await click(page, 'fullscreen');
+  await click(page, 'focus');
+  await eventually(full, 'native full screen for the reader');
+  await press(page, 'Space');
+  await checkStage({ guides: true, hideCursor: true });
+  await screenshot(page, 'fullscreen');
+  await checkWordPixels(page);
+  await press(page, 'Escape');
+  await eventually(async () => !(await full()) && await focus() === 'false', 'Escape back to the reader');
+  await press(page, 'Space');
+  await select(page, 'wpm', '750');
+  await press(page, 'KeyF');
+  await eventually(full, 'full screen after re-entering focus mode');
+  await press(page, 'Space');
+  await eventually(() => visible(page, 'summary'), 'the summary after full-screen playback');
+  await eventually(async () => !(await full()), 'release full screen when reading ends');
+  assert.equal(await text(page, 'shown'), '15');
+  await press(page, 'Escape');
+  await closed(page);
+});
+
+test('Unpacked extension', async t => {
+  const { browser, id, page, trigger, openReader, closed } = await installReader(t);
   await t.test('Reads the article, controls playback and keeps preferences', async () => {
     await page.navigate(article);
     await openReader(page);
@@ -277,6 +417,7 @@ test('Unpacked extension', async t => {
     await page.navigate(listing);
     await openReader(page);
     assert.equal(await text(page, 'headline'), 'Nessun articolo trovato');
+    assert.equal(await visible(page, 'focus'), false);
     assert.equal(await visible(page, 'notice'), true);
     assert.equal(await visible(page, 'play'), false);
     await click(page, 'close');
@@ -303,7 +444,9 @@ test('Unpacked extension', async t => {
     await click(page, 'red');
     await select(page, 'alignment', 'letter');
     await select(page, 'wpm', '725');
+    await press(page, 'KeyF');
     await press(page, 'Space');
+    assert.equal(await visible(page, 'play'), false);
     await press(page, 'ArrowUp');
     await eventually(() => visible(page, 'summary'), 'reading check summary');
     await select(page, 'effort', '3');
@@ -326,12 +469,14 @@ test('Unpacked extension', async t => {
     assert.equal(result.initialSettings.wpm, 300);
     assert.equal(result.initialSettings.language, 'it');
     assert.equal(result.finalSettings.language, 'it');
+    assert.equal(result.initialSettings.focus, false);
+    assert.equal(result.finalSettings.focus, true);
     assert.equal(String(result.initialSettings.red), before);
     assert.equal(result.finalSettings.red, before !== 'true');
     assert.equal(result.finalSettings.alignment, 'letter');
     assert.deepEqual(result.changes.map(c => [c.key, c.value]), [
       ['language', 'en'], ['language', 'it'],
-      ['red', before !== 'true'], ['alignment', 'letter'], ['wpm', 725], ['wpm', 750]
+      ['red', before !== 'true'], ['alignment', 'letter'], ['wpm', 725], ['focus', true], ['wpm', 750]
     ]);
     for (const change of result.changes) {
       assert.ok(change.word >= 1 && change.word <= 15);

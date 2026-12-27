@@ -2,13 +2,14 @@ import { Player } from '../engine/player.js';
 import { languageOf, localize } from './i18n.js';
 import { messages } from './messages.js';
 import { Session } from './session.js';
-import { defaults, pauses, preferences, rates } from './settings.js';
+import { defaults, focusSizes, pauses, preferences, rates } from './settings.js';
 import { template } from './view.js';
 
 let active;
 const letters = new Intl.Segmenter('it', { granularity: 'grapheme' });
 const playLabels = { ready: 'play', playing: 'pause', paused: 'resume', finished: 'replay' };
-const menus = ['language', 'wpm', 'comma', 'period', 'alignment', 'theme'];
+const menus = ['language', 'wpm', 'comma', 'period', 'alignment', 'theme', 'focusSize', 'focusBackground'];
+const checkboxes = ['guides', 'fullscreen', 'hideCursor'];
 
 function localizeReader(root, language) {
   root.querySelector('dialog').lang = language;
@@ -60,6 +61,7 @@ function bindPlayer(root, player, session, title, signal) {
   const play = get('play');
   const speed = get('wpm');
   const panel = get('settings');
+  const focus = get('focus');
   const studies = get('studies');
   const effort = get('effort');
   const study = get('study');
@@ -74,6 +76,7 @@ function bindPlayer(root, player, session, title, signal) {
   for (const id of ['comma', 'period']) {
     for (const factor of pauses) get(id).add(new Option('', factor));
   }
+  for (const size of focusSizes) get('focusSize').add(new Option(size + ' px', size));
 
   function setMessage(element, key) {
     if (key) element.dataset.i18n = key;
@@ -86,6 +89,52 @@ function bindPlayer(root, player, session, title, signal) {
     const label = dictionary[playLabels[player.phase]];
     play.setAttribute('aria-label', label);
     play.title = label + ' (' + dictionary.space + ')';
+  }
+
+  function showFocus() {
+    const finished = player.phase === 'finished';
+    const active = settings.focus && !finished;
+    const dictionary = messages[settings.language];
+    focus.hidden = finished;
+    focus.setAttribute('aria-pressed', String(active));
+    focus.title = dictionary[active ? 'exitFocus' : 'focus'] + ' (F)';
+    get('close').title = active ? dictionary.close : dictionary.close + ' (Esc)';
+    if (active) dialog.dataset.focus = player.phase;
+    else delete dialog.dataset.focus;
+    if (active && player.phase === 'playing') {
+      dialog.scrollTop = 0;
+      dialog.focus({ preventScroll: true });
+    }
+    if (!wantsFullscreen()) exitFullscreen();
+  }
+
+  function wantsFullscreen() {
+    return settings.focus && settings.fullscreen && player.phase !== 'finished' && !signal.aborted;
+  }
+
+  function exitFullscreen() {
+    if (document.fullscreenElement === root.host) document.exitFullscreen();
+  }
+
+  async function enterFullscreen() {
+    if (!wantsFullscreen() || document.fullscreenElement) return;
+    try {
+      await root.host.requestFullscreen();
+      if (!wantsFullscreen()) exitFullscreen();
+    } catch {
+      if (signal.aborted) return;
+      change('fullscreen', false);
+      setMessage(get('notice'), 'fullscreenError');
+      get('notice').hidden = false;
+    }
+  }
+
+  function toggleFocus() {
+    if (player.phase === 'finished') return;
+    setOptions(false);
+    change('focus', !settings.focus);
+    if (settings.focus) enterFullscreen();
+    if (player.phase !== 'playing' || !settings.focus) play.focus({ preventScroll: true });
   }
 
   function translateMenus() {
@@ -194,6 +243,7 @@ function bindPlayer(root, player, session, title, signal) {
     get('again').hidden = !finished;
     get('summary').hidden = !finished;
     get('reading').hidden = finished;
+    showFocus();
     if (finished) return showSummary();
     paintWord();
     showContext(get('context'), player);
@@ -226,7 +276,8 @@ function bindPlayer(root, player, session, title, signal) {
     session.play(now);
     player.play(now);
     render();
-    play.focus({ preventScroll: true });
+    if (settings.focus) enterFullscreen();
+    else play.focus({ preventScroll: true });
     schedule(now);
   }
 
@@ -255,9 +306,15 @@ function bindPlayer(root, player, session, title, signal) {
       if (player.phase === 'finished') showTimeLeft();
     }
     dialog.dataset.theme = settings.theme;
+    dialog.dataset.background = settings.focusBackground;
+    dialog.style.setProperty('--focus-size', settings.focusSize + 'px');
+    dialog.toggleAttribute('data-guides', settings.guides);
+    dialog.toggleAttribute('data-hide-cursor', settings.hideCursor);
+    showFocus();
     get('red').setAttribute('aria-checked', String(settings.red));
     get('pivot').classList.toggle('lit', settings.red);
     for (const key of menus) get(key).value = settings[key];
+    for (const key of checkboxes) get(key).checked = settings[key];
     get('slower').disabled = settings.wpm <= rates.min;
     get('faster').disabled = settings.wpm >= rates.max;
     if (player.phase !== 'finished') paintWord();
@@ -284,10 +341,28 @@ function bindPlayer(root, player, session, title, signal) {
       play.focus({ preventScroll: true });
     };
   }
+  for (const key of checkboxes) {
+    get(key).onchange = event => {
+      change(key, event.target.checked);
+      if (key === 'fullscreen' && settings.fullscreen) enterFullscreen();
+    };
+  }
+  focus.onclick = toggleFocus;
+  dialog.addEventListener('click', event => {
+    if (!dialog.hasAttribute('data-focus') || !panel.hidden) return;
+    if (event.target.closest('button, label, select, header, .meter, #controls, footer')) return;
+    togglePlay();
+  });
+  root.host.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && wantsFullscreen()) change('focus', false);
+  }, { signal });
   get('red').onclick = () => change('red', !settings.red);
   get('slower').onclick = () => change('wpm', settings.wpm - rates.step);
   get('faster').onclick = () => change('wpm', settings.wpm + rates.step);
-  get('options').onclick = () => setOptions(panel.hidden);
+  get('options').onclick = event => {
+    setOptions(panel.hidden);
+    if (event.detail && panel.hidden) play.focus({ preventScroll: true });
+  };
   studies.onclick = async event => {
     if (!event.isTrusted || signal.aborted || panel.hidden || studies.disabled) return;
     studies.disabled = true;
@@ -307,6 +382,7 @@ function bindPlayer(root, player, session, title, signal) {
     if (event.detail && event.target.closest('button')) play.focus({ preventScroll: true });
   });
   const shortcuts = {
+    KeyF: toggleFocus,
     Space: togglePlay,
     ArrowLeft: () => move(-1),
     ArrowRight: () => move(1),
@@ -318,10 +394,10 @@ function bindPlayer(root, player, session, title, signal) {
     const action = shortcuts[event.code];
     if (!action || root.activeElement instanceof HTMLSelectElement) return;
     if (event.code === 'Space' && root.activeElement !== play &&
-        root.activeElement?.matches('button:focus-visible')) return;
+        root.activeElement?.matches('input, button:focus-visible')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (!event.repeat || event.code !== 'Space') action();
+    if (!event.repeat || event.code.startsWith('Arrow')) action();
   }, { capture: true, signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }, { signal });
   const resize = new ResizeObserver(() => positionWord(root, settings.alignment));
@@ -373,13 +449,18 @@ export async function toggle(extractArticle) {
     const headline = root.getElementById('headline');
     dialog.dataset.theme = session.settings.theme;
     root.getElementById('close').onclick = close;
-    dialog.oncancel = event => { event.preventDefault(); close(); };
+    dialog.oncancel = event => {
+      event.preventDefault();
+      if (dialog.hasAttribute('data-focus')) root.getElementById('focus').click();
+      else close();
+    };
     if (player) {
       headline.textContent = headline.title = title;
       headline.lang = 'it';
     } else {
       headline.dataset.i18n = headline.dataset.title = 'noArticle';
       root.querySelector('main').hidden = true;
+      root.getElementById('focus').hidden = true;
       root.getElementById('options').hidden = true;
       const notice = root.getElementById('notice');
       notice.dataset.i18n = 'noArticleHint';
