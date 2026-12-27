@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+  <title id="name">RSVP Reader</title>
+  <rect width="128" height="128" rx="30" fill="#1c2524"/>
+  <path fill="#fffdf8" d="M11 64 Q64 12 117 64 Q64 116 11 64Z"/>
+  <g fill="#eb3822">
+    <circle cx="64" cy="64" r="20"/>
+    <path d="M60 8h8v22h-8z M60 98h8v22h-8z"/>
+  </g>
+</svg>
