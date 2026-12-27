@@ -2,7 +2,7 @@
 
 RSVP Reader is a desktop Chrome extension that shows an article **one word at a time** in a fixed spot. You choose the pace, pause to see the full sentence, and go back when you miss a detail.
 
-Version 0.3.0 supports **[Il Post](https://www.ilpost.it/) articles only**. It reads the text you can see on the page. Homepages, section pages, PDFs, and other sites are unsupported.
+Version 0.3.1 supports **[Il Post](https://www.ilpost.it/) articles only**. It reads the text you can see on the page. Homepages, section pages, PDFs, and other sites are unsupported.
 
 RSVP stands for *rapid serial visual presentation*. Try reading a sentence in the video to see how the format affects your eye movements and comprehension.
 
@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/0dc84e3e-c950-4382-ab14-27c7ea43814b
 
 ## Read your first article
 
-1. [Download the extension ZIP](https://github.com/cbianco/rsvp/releases/download/v0.3.0/rsvp-reader-0.3.0.zip) and unzip it.
+1. [Download the extension ZIP](https://github.com/cbianco/rsvp/releases/download/v0.3.1/rsvp-reader-0.3.1.zip) and unzip it.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and select the folder that contains `manifest.json`.
 4. Open [an article on Il Post](https://www.ilpost.it/2026/12/26/banane-sport-ciclismo-tennis-corsa/). Click **RSVP Reader** in Chrome's extensions menu.
