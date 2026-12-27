@@ -28,7 +28,7 @@ test('uses the first play settings and records real changes across a pause and r
   assert.deepEqual(session.finish(player.summary), {
     elapsedMs: 1200, shown: 4, pauses: 1, rewinds: 1, wpm: 200, finalWpm: 350, effort: null,
     initialSettings: { ...defaults, wpm: 325 },
-    finalSettings: { language: 'it', wpm: 350, comma: 1, period: 3, red: false, alignment: 'word', theme: 'dark' },
+    finalSettings: { ...defaults, wpm: 350, comma: 1, period: 3, red: false, alignment: 'word', theme: 'dark' },
     changes: [
       { atMs: 50.5, word: 1, key: 'red', value: false },
       { atMs: 100, word: 2, key: 'wpm', value: 350 },
@@ -38,6 +38,33 @@ test('uses the first play settings and records real changes across a pause and r
       { atMs: 850, word: 1, key: 'period', value: 3 }
     ]
   });
+});
+
+test('keep focus settings at first play and record later changes at the displayed word', () => {
+  const session = new Session(defaults);
+  session.change('focus', true, 0, 10);
+  session.change('focusSize', 96, 0, 20);
+  session.play(100);
+  session.change('guides', true, 0, 120);
+  session.change('focusSize', 80, 1, 400);
+  session.change('focusBackground', 'charcoal', 1, 410);
+  session.change('fullscreen', true, 1, 420);
+  session.change('hideCursor', false, 1, 430);
+  session.change('focus', false, 2, 650);
+  const result = session.finish({ elapsedMs: 750, shown: 3, pauses: 0, rewinds: 0, wpm: 240 });
+  assert.deepEqual(result.initialSettings, { ...defaults, focus: true, focusSize: 96 });
+  assert.deepEqual(result.finalSettings, {
+    ...defaults, focus: false, guides: true, focusSize: 80, focusBackground: 'charcoal',
+    fullscreen: true, hideCursor: false
+  });
+  assert.deepEqual(result.changes, [
+    { atMs: 20, word: 1, key: 'guides', value: true },
+    { atMs: 300, word: 2, key: 'focusSize', value: 80 },
+    { atMs: 310, word: 2, key: 'focusBackground', value: 'charcoal' },
+    { atMs: 320, word: 2, key: 'fullscreen', value: true },
+    { atMs: 330, word: 2, key: 'hideCursor', value: false },
+    { atMs: 550, word: 3, key: 'focus', value: false }
+  ]);
 });
 
 test('a replay starts a fresh history without changing the finished result', () => {

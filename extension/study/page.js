@@ -30,12 +30,14 @@ function showSession(result) {
   const names = reader[language];
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format;
   function setting(key, value) {
+    if (typeof value === 'boolean') return names[key] + ' ' + (value ? labels.on : labels.off);
     switch (key) {
       case 'language': return value === 'it' ? 'Italiano' : 'English';
       case 'wpm': return value + ' ' + names.unit;
       case 'comma':
       case 'period': return names[key] + ' ' + number(value) + '×';
-      case 'red': return names.red + ' ' + (value ? labels.on : labels.off);
+      case 'focusSize': return names.focusSize + ' ' + value + ' px';
+      case 'focusBackground': return names.focusBackground + ' ' + (value === 'theme' ? names.matchTheme : names[value]);
       default: return names[value];
     }
   }
@@ -46,8 +48,11 @@ function showSession(result) {
   ];
   if (result.effort) metrics.push(names.effort + ' ' + result.effort + '/5');
   $('#pace').textContent = metrics.join(' · ');
-  const keys = ['wpm', 'comma', 'period', 'alignment', 'red', 'theme', 'language'];
-  $('#settings').textContent = [labels.initial, ...keys.map(key => setting(key, result.initialSettings[key]))].join(' · ');
+  const keys = ['wpm', 'comma', 'period', 'alignment', 'red', 'theme', 'language',
+    'focus', 'guides', 'focusSize', 'focusBackground', 'fullscreen', 'hideCursor'];
+  const initial = keys.filter(key => Object.hasOwn(result.initialSettings, key))
+    .map(key => setting(key, result.initialSettings[key]));
+  $('#settings').textContent = [labels.initial, ...initial].join(' · ');
   $('#changes').replaceChildren(...result.changes.map(({ atMs, word, key, value }) => {
     const item = document.createElement('li');
     item.textContent = number(atMs / 1000) + ' s · ' + labels.position + ' ' + word + ' · ' + setting(key, value);
