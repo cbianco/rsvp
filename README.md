@@ -1,39 +1,43 @@
-# RSVP
+# RSVP Reader
 
-Progetto personale sulla lettura di una parola alla volta, con un punto di fissazione stabile e una lettera evidenziata facoltativa.
+RSVP Reader is a desktop Chrome extension that shows an article **one word at a time** in a fixed spot. You choose the pace, pause to see the full sentence, and go back when you miss a detail.
 
-**Domanda di partenza**  
-A quale ritmo riesco a leggere un testo, comprenderne i dettagli e ricordarne le idee principali il giorno dopo?
+Version 0.3.0 supports **[Il Post](https://www.ilpost.it/) articles only**. It reads the text you can see on the page. Homepages, section pages, PDFs, and other sites are unsupported.
 
-## Stato del progetto
+RSVP stands for *rapid serial visual presentation*. The video shows how it changes the way your eyes move and why reading faster can affect comprehension.
 
-RSVP Reader 0.3 runs as an unpacked Chrome extension on Il Post articles. It uses native JavaScript and browser APIs. No package install or build step is required.
+**[Watch the video](https://raw.githubusercontent.com/cbianco/rsvp/main/docs/media/why-rsvp.mp4)** (MP4, 2:13) · [English captions](docs/media/why-rsvp.vtt) · [Research and sources](docs/why-rsvp.md)
 
-1. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
-2. Click **Load unpacked** and select the [extension directory](extension/).
-3. Open an [article on Il Post](https://www.ilpost.it/2026/12/26/banane-sport-ciclismo-tennis-corsa/).
-4. Click **RSVP Reader** in the extensions menu, then press **Space**.
+## Read your first article
 
-If you already loaded the same directory, click **Reload** on the extension card and refresh the article tab.
+1. [Download the extension ZIP](https://github.com/cbianco/rsvp/releases/download/v0.3.0/rsvp-reader-0.3.0.zip) and unzip it.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder that contains `manifest.json`.
+4. Open [an article on Il Post](https://www.ilpost.it/2026/12/26/banane-sport-ciclismo-tennis-corsa/). Click **RSVP Reader** in Chrome's extensions menu.
+5. Press **Space** to start. The default pace is 250 words per minute.
 
-The interface starts in Italian. Open the settings icon and choose **English** in the language menu to switch. Chrome remembers your choice in this profile.
+The interface starts in Italian. To switch to English, click the sliders next to the headline and select **English** under **Lingua**. The article stays in its original language.
 
-Press **F** for [Focus mode](docs/reader.md#read-in-focus-mode). During playback, only the word appears. Turn on **Guides** to add two small marks above and below the fixation point.
+## Reading controls
 
-After reading, you can [check comprehension and recall](docs/reader.md#check-comprehension-and-recall) or copy the session results. See [verification](docs/verification.md) for the test pyramid.
+| Key | Action |
+| --- | --- |
+| Space | Pause to see the sentence, or resume reading. |
+| ← or → | Go to the previous or next sentence. |
+| ↑ or ↓ | Adjust the pace in steps of 25, between 150 and 750 words per minute. |
+| F | Toggle Focus mode to show just the word during playback. |
+| Esc | Leave Focus mode or close the reader. |
 
-## Materiali
+You can turn off the red letter, center each word, or adjust pauses at punctuation. [Focus settings](docs/reader.md#read-in-focus-mode) include text size, background, guides, and full screen.
 
-- [Dossier scientifico](docs/ricerca/Lettura_RSVP.pdf) · 12 pagine, con bibliografia commentata e collegamenti agli studi.
-- [Bibliografia](docs/ricerca/Bibliografia_RSVP.ris) · 42 riferimenti importabili in Zotero, Mendeley o EndNote.
-- [Prima prova proposta](docs/prima-prova.md) · confronto fra testo su pagina e lettura RSVP.
+## What did you remember?
 
-## Ipotesi per un prototipo
+At the end, compare your target pace with your actual pace, including pauses. Choose **Start reading check** to record a fact and an inference. After 24 hours, recall the main ideas and [score your own answers](docs/reader.md#check-comprehension-and-recall).
 
-- Mostrare il testo su pagina oppure una parola per volta.
-- Consentire pausa, ripresa e ritorno alla frase precedente.
-- Separare il colore della lettera dalla posizione della parola.
-- Registrare il tempo trascorso e calcolare il ritmo effettivo, incluse le pause.
-- Confrontare velocità, comprensione immediata e ricordo differito.
+Chrome stores preferences and optional checks locally. A check includes the article title, session results, and your answers. The extension never saves the article body or URL. It sends no reading data to a server.
 
-Le velocità 250, 300, 375, 500 e 750 parole al minuto provengono dal post di partenza. Sono impostazioni da esplorare, senza valore di soglie individuali.
+## More details
+
+- [Reader guide](docs/reader.md) with settings and session exports
+- [Research dossier in Italian](docs/ricerca/Lettura_RSVP.pdf), [bibliography](docs/ricerca/Bibliografia_RSVP.ris), and [reading experiment in Italian](docs/prima-prova.md)
+- [Test instructions](docs/verification.md) for developers. If you cloned this repository, load the [extension folder](extension/) directly in Chrome. No build is required.
