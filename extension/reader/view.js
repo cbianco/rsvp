@@ -15,8 +15,7 @@ export const template = `
 <dialog aria-labelledby="headline">
   <header>
     <div class="brand">
-      <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M1 4h5m8 0h5M1 18h5m8 0h5"/>
-        <path class="signal" d="M10 1v6m0 8v6"/><circle class="signal" cx="10" cy="11" r="1"/></svg>
+      <img src="${new URL('../icons/48.png', import.meta.url).href}" width="24" height="24" alt="">
       RSVP
     </div>
     <h1 id="headline"></h1>
