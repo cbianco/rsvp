@@ -34,6 +34,8 @@ The browser tests create temporary profiles. They use Chrome's private debugging
 
 The tests switch between Italian and English, check narrow windows, and verify that a language change preserves a draft. They start a check from the reader and reopen it from the saved list. Only the test tab's clock advances to the recall deadline. The tests verify that earlier answers stay hidden until recall, inspect the JSON download in memory, and delete the check.
 
+Run `node --test --test-name-pattern='Focus mode' tests/chrome.mjs` to isolate the two focus views. The test checks centering, guides, pointer visibility, keyboard and mouse controls, restored settings, and the final word count. In native full screen it samples the rendered word in a screenshot to detect an opaque backdrop even when the browser reports a visible element.
+
 Set `RSVP_SCREENSHOTS` to a directory to save screenshots of the local fixtures. For example, run `RSVP_SCREENSHOTS=results node tests/chrome.mjs`.
 
 The live check requires network access. Set `RSVP_LIVE_URL` to an accessible Il Post article. The test compares the headline and first word with the rendered article. It does not save the article or use your personal Chrome profile.

@@ -14,10 +14,28 @@ The reader and saved checks start in Italian, even if Chrome uses English. This 
 | Up and down arrows | Change the target pace by 25 words per minute. |
 | Pace menu | Choose a pace between 150 and 750 words per minute. |
 | Red letter | Toggle the highlight without moving the word. |
-| Reading settings | Choose a language, alignment, theme, and punctuation pauses. Open **Saved checks**. |
-| Escape or the extension icon | Close the reader and discard unsaved results. |
+| F or the target icon | Toggle Focus mode at the current word. |
+| Reading settings | Choose language, alignment, theme, punctuation pauses, and focus preferences. Open **Saved checks**. |
+| Escape | Leave Focus mode. In the regular reader, close and discard unsaved results. |
+| Extension icon | Close the reader and discard unsaved results. |
 
 When you pause, the sentence appears with the current word in bold. Switching tabs pauses playback. Resume when you return. While using a menu, use its native keyboard controls.
+
+## Read in Focus mode
+
+Press **F** or click the target next to the settings icon. Press **Space** to start. During playback the word fills the center of the browser window. Click the reading area or press **Space** to pause and see the sentence and controls. Repeat to resume. The arrow keys still change the pace and move between sentences.
+
+Open the sliders and find **Focus mode**. Chrome remembers these choices for the next article.
+
+| Setting | Effect |
+| --- | --- |
+| Guides | Off by default. Turn on two short vertical marks above and below the center. The red letter and alignment remain independent. |
+| Text size | Start at 72 px. Choose a size between 40 and 128 px. Long words shrink to fit the window. |
+| Background | Match the current theme or choose ivory, charcoal, or black. |
+| Full screen | Hide the browser toolbar too. Chrome requires an action such as starting playback or entering Focus mode. |
+| Hide pointer | Hide the mouse pointer during playback. It returns when you pause. |
+
+Press **Esc** to return to the regular reader at the current word. At the end, the summary appears automatically. Your session result includes the focus preferences and any changes you made during reading. Older checks retain their original settings.
 
 ## Adjust the pace
 

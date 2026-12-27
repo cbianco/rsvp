@@ -7,7 +7,7 @@ A quale ritmo riesco a leggere un testo, comprenderne i dettagli e ricordarne le
 
 ## Stato del progetto
 
-RSVP Reader 0.2 runs as an unpacked Chrome extension on Il Post articles. It uses native JavaScript and browser APIs. No package install or build step is required.
+RSVP Reader 0.3 runs as an unpacked Chrome extension on Il Post articles. It uses native JavaScript and browser APIs. No package install or build step is required.
 
 1. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
 2. Click **Load unpacked** and select the [extension directory](extension/).
@@ -17,6 +17,8 @@ RSVP Reader 0.2 runs as an unpacked Chrome extension on Il Post articles. It use
 If you already loaded the same directory, click **Reload** on the extension card and refresh the article tab.
 
 The interface starts in Italian. Open the settings icon and choose **English** in the language menu to switch. Chrome remembers your choice in this profile.
+
+Press **F** for [Focus mode](docs/reader.md#read-in-focus-mode). During playback, only the word appears. Turn on **Guides** to add two small marks above and below the fixation point.
 
 After reading, you can [check comprehension and recall](docs/reader.md#check-comprehension-and-recall) or copy the session results. See [verification](docs/verification.md) for the test pyramid.
 
