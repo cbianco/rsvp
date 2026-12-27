@@ -266,6 +266,7 @@ function bindPlayer(root, player, session, title, signal) {
     clearTimeout(timer);
     player.pause();
     render();
+    if (settings.focus) play.focus({ preventScroll: true });
   }
 
   function togglePlay() {
