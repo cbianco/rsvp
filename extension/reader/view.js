@@ -11,7 +11,7 @@ const paths = {
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 
 export const template = `
-<dialog aria-labelledby="headline" lang="en">
+<dialog aria-labelledby="headline">
   <header>
     <div class="brand">
       <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M1 4h5m8 0h5M1 18h5m8 0h5"/>
@@ -19,67 +19,79 @@ export const template = `
       RSVP
     </div>
     <h1 id="headline"></h1>
-    <button id="options" aria-controls="settings" aria-expanded="false" aria-label="Reading settings" title="Reading settings">${icon('settings')}</button>
-    <button id="close" aria-label="Close reader" title="Close reader (Esc)">${icon('close')}</button>
+    <button id="options" aria-controls="settings" aria-expanded="false" data-label="options" data-title="options">${icon('settings')}</button>
+    <button id="close" data-label="close" data-key="Esc">${icon('close')}</button>
   </header>
   <div id="settings" hidden>
-    <label>Alignment<select id="alignment">
-      <option value="letter">Focus letter</option><option value="word">Word center</option>
+    <label><span data-i18n="language"></span><select id="language">
+      <option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option>
     </select></label>
-    <label>Theme<select id="theme">
-      <option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option>
+    <label><span data-i18n="alignment"></span><select id="alignment">
+      <option value="letter" data-i18n="letter"></option><option value="word" data-i18n="word"></option>
     </select></label>
-    <label>Comma pause<select id="comma"></select></label>
-    <label>Sentence pause<select id="period"></select></label>
+    <label><span data-i18n="theme"></span><select id="theme">
+      <option value="auto" data-i18n="auto"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option>
+    </select></label>
+    <label><span data-i18n="comma"></span><select id="comma"></select></label>
+    <label><span data-i18n="period"></span><select id="period"></select></label>
+    <button id="studies" data-i18n="studies"></button>
+    <p id="studiesStatus" role="status"></p>
   </div>
   <p id="notice" role="status" hidden></p>
   <main>
-    <div id="reading">
+    <div id="reading" lang="it">
       <div class="stage" aria-hidden="true">
         <div id="word"><span id="before"></span><span id="pivot"></span><span id="after"></span></div>
       </div>
       <div id="context" lang="it" aria-live="polite"></div>
     </div>
     <div id="summary" hidden>
-      <h2 tabindex="-1">End of article</h2>
+      <h2 tabindex="-1" data-i18n="summary"></h2>
       <dl>
-        <div><dt>Words shown</dt><dd id="shown"></dd></div>
-        <div><dt>Elapsed</dt><dd id="elapsed"></dd></div>
-        <div><dt>Final setting</dt><dd id="target"></dd></div>
-        <div><dt>Effective pace</dt><dd id="effective"></dd></div>
-        <div><dt>Pauses</dt><dd id="pauses"></dd></div>
-        <div><dt>Rewinds</dt><dd id="rewinds"></dd></div>
+        <div><dt data-i18n="shown"></dt><dd id="shown"></dd></div>
+        <div><dt data-i18n="elapsed"></dt><dd id="elapsed"></dd></div>
+        <div><dt data-i18n="target"></dt><dd id="target"><span></span> <span data-i18n="unit"></span></dd></div>
+        <div><dt data-i18n="effective"></dt><dd id="effective"><span></span> <span data-i18n="unit"></span></dd></div>
+        <div><dt data-i18n="pauses"></dt><dd id="pauses"></dd></div>
+        <div><dt data-i18n="rewinds"></dt><dd id="rewinds"></dd></div>
       </dl>
       <div class="rating">
-        <label>Effort<select id="effort">
-          <option value="">Optional</option><option value="1">1 · Low</option><option>2</option>
-          <option>3</option><option>4</option><option value="5">5 · High</option>
+        <label><span data-i18n="effort"></span><select id="effort">
+          <option value="" data-i18n="optional"></option><option value="1" data-i18n="low"></option><option>2</option>
+          <option>3</option><option>4</option><option value="5" data-i18n="high"></option>
         </select></label>
-        <button id="copy">Copy results</button>
+        <button id="copy" data-i18n="copy"></button>
+        <button id="study" aria-describedby="studyDetails" data-i18n="startStudy"></button>
       </div>
+      <p id="studyDetails" data-i18n="studyDetails"></p>
+      <p id="studyStatus" role="status"></p>
     </div>
     <div class="meter">
       <span id="count"></span>
-      <progress aria-label="Article progress"></progress>
+      <progress data-label="progress"></progress>
       <span id="left"></span>
     </div>
     <div id="controls">
-      <button id="red" role="switch" aria-checked="true"><span></span>Red letter</button>
+      <button id="red" role="switch" aria-checked="true"><span></span><span data-i18n="red"></span></button>
       <div class="transport">
-        <button id="previous" aria-label="Previous sentence" title="Previous sentence (←)">${icon('previous')}</button>
+        <button id="previous" data-label="previous" data-key="←">${icon('previous')}</button>
         <button id="play" aria-keyshortcuts="Space" autofocus>
           <svg id="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.9Q7 3.2 8.5 4l12 7q1.6 1 0 2l-12 7Q7 20.8 7 19Z"/></svg>
           <svg id="pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
           <span id="again" hidden>${icon('replay')}</span>
         </button>
-        <button id="next" aria-label="Next sentence" title="Next sentence (→)">${icon('next')}</button>
+        <button id="next" data-label="next" data-key="→">${icon('next')}</button>
       </div>
       <div class="pace">
-        <button id="slower" aria-label="Slower" title="Slower (↓)">${icon('slower')}</button>
-        <select id="wpm" aria-label="Words per minute"></select>
-        <button id="faster" aria-label="Faster" title="Faster (↑)">${icon('faster')}</button>
+        <button id="slower" data-label="slower" data-key="↓">${icon('slower')}</button>
+        <select id="wpm" data-label="wpm"></select>
+        <button id="faster" data-label="faster" data-key="↑">${icon('faster')}</button>
       </div>
     </div>
-    <footer><span><kbd>Space</kbd> Play / pause</span><span><kbd>←</kbd> <kbd>→</kbd> Sentence</span><span><kbd>↓</kbd> <kbd>↑</kbd> Pace</span></footer>
+    <footer>
+      <span><kbd data-i18n="space"></kbd> <span data-i18n="toggle"></span></span>
+      <span><kbd>←</kbd> <kbd>→</kbd> <span data-i18n="sentence"></span></span>
+      <span><kbd>↓</kbd> <kbd>↑</kbd> <span data-i18n="pace"></span></span>
+    </footer>
   </main>
 </dialog>`;

@@ -111,8 +111,8 @@ export async function launchChrome(t) {
 
   return {
     send,
-    async page() {
-      const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+    async page(existingId) {
+      const targetId = existingId ?? (await send('Target.createTarget', { url: 'about:blank' })).targetId;
       await send('Target.activateTarget', { targetId });
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
       const command = (method, params) => send(method, params, sessionId);

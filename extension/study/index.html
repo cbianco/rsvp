@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pageTitle">RSVP</title>
+  <link rel="stylesheet" href="study.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M1 4h5m8 0h5M1 18h5m8 0h5"/>
+      <path class="signal" d="M10 1v6m0 8v6"/><circle class="signal" cx="10" cy="11" r="1"/></svg>RSVP</strong>
+    <nav>
+      <a href="index.html" data-i18n="savedChecks"></a>
+      <select id="language" data-label="language">
+        <option value="it" lang="it">Italiano</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </nav>
+  </header>
+  <main>
+    <section id="library" hidden>
+      <h1 data-i18n="savedChecks"></h1>
+      <p data-i18n="libraryHelp"></p>
+      <ul></ul>
+    </section>
+    <article hidden>
+      <p id="finished"></p>
+      <h1 lang="it"></h1>
+      <section id="immediate" hidden>
+        <h2 tabindex="-1" data-i18n="comprehension"></h2>
+        <p data-i18n="immediateHelp"></p>
+        <form autocomplete="off">
+          <label>
+            <span class="field-label" data-i18n="factQuestion"></span>
+            <textarea name="literal" required rows="2" maxlength="1500"></textarea>
+          </label>
+          <label>
+            <span class="field-label" data-i18n="inferenceQuestion"></span>
+            <textarea name="inference" required rows="3" maxlength="1500"></textarea>
+          </label>
+          <details>
+            <summary data-i18n="partnerGuide"></summary>
+            <label>
+              <span class="field-label" data-i18n="referenceIdeas"></span>
+              <span data-i18n="referenceHelp"></span>
+              <textarea name="reference" rows="3" maxlength="1200"></textarea>
+            </label>
+          </details>
+          <p data-i18n="lockedAnswers"></p>
+          <button data-i18n="saveAnswers"></button>
+        </form>
+      </section>
+      <section id="waiting" hidden>
+        <h2 tabindex="-1" data-i18n="answersSaved"></h2>
+        <p data-i18n="waitingHelp"></p>
+        <p data-i18n="returnHelp"></p>
+      </section>
+      <section id="recall" hidden>
+        <h2 tabindex="-1" data-i18n="recallHeading"></h2>
+        <p data-i18n="recallHelp"></p>
+        <form autocomplete="off">
+          <label>
+            <span class="field-label" data-i18n="recallQuestion"></span>
+            <textarea name="ideas" required rows="5" maxlength="3000"></textarea>
+          </label>
+          <button data-i18n="saveRecall"></button>
+        </form>
+      </section>
+      <section id="review" hidden>
+        <h2 tabindex="-1" data-i18n="selfAssessment"></h2>
+        <p data-i18n="reviewHelp"></p>
+        <details id="answers">
+          <summary data-i18n="compareAnswers"></summary>
+          <form autocomplete="off">
+            <fieldset id="first">
+              <label>
+                <span class="field-label" data-i18n="fact"></span>
+                <span class="answer" id="literal"></span>
+                <span data-i18n="factRubric"></span>
+                <select name="literal" required><option value="" data-i18n="score"></option><option>0</option><option>1</option></select>
+              </label>
+              <label>
+                <span class="field-label" data-i18n="inference"></span>
+                <span class="answer" id="inference"></span>
+                <span data-i18n="inferenceRubric"></span>
+                <select name="inference" required><option value="" data-i18n="score"></option><option>0</option><option>1</option></select>
+              </label>
+            </fieldset>
+            <label>
+              <span class="field-label" data-i18n="recall"></span>
+              <span class="answer" id="ideas"></span>
+              <span id="reference" hidden></span>
+              <span data-i18n="recallRubric"></span>
+              <select name="recall" required><option value="" data-i18n="score"></option><option>0</option><option>1</option><option>2</option><option>3</option></select>
+            </label>
+            <button data-i18n="saveScores"></button>
+          </form>
+        </details>
+      </section>
+      <section id="complete" hidden>
+        <h2 tabindex="-1" data-i18n="yourAssessment"></h2>
+        <dl>
+          <div><dt data-i18n="fact"></dt><dd id="factScore"></dd></div>
+          <div><dt data-i18n="inference"></dt><dd id="inferenceScore"></dd></div>
+          <div><dt data-i18n="recall"></dt><dd id="recallScore"></dd></div>
+        </dl>
+        <p data-i18n="assessmentNote"></p>
+      </section>
+      <p id="missed" data-i18n="missed" hidden></p>
+      <p id="due"></p>
+      <details id="session">
+        <summary data-i18n="readingSession"></summary>
+        <p id="pace"></p>
+        <p id="settings"></p>
+        <ol id="changes"></ol>
+      </details>
+      <footer>
+        <span data-i18n="answersStorage"></span>
+        <button id="copy" data-i18n="copyJSON" hidden></button>
+        <button id="download" data-i18n="downloadJSON" hidden></button>
+        <button id="delete" data-i18n="deleteCheck"></button>
+      </footer>
+    </article>
+    <p role="status"></p>
+  </main>
+</body>
+</html>

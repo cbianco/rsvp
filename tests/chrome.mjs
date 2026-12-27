@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { eventually, launchChrome } from './browser-helper.mjs';
+import { checkStudy } from './study-browser.mjs';
 
 const extension = fileURLToPath(new URL('../extension', import.meta.url));
 const article = 'https://www.ilpost.it/rsvp-test/article/';
@@ -70,6 +71,12 @@ async function press(page, code) {
   }
 }
 
+async function activate(page) {
+  await page.command('Page.bringToFront');
+  await eventually(() => page.evaluate('!document.hidden && document.hasFocus()'), 'the article tab to receive input');
+  await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+}
+
 async function select(page, id, option) {
   assert.equal(await visible(page, id), true);
   assert.equal(await reader(page, (root, [id, option]) => {
@@ -118,6 +125,10 @@ test('Browser adapter', async t => {
 test('Unpacked extension', async t => {
   const browser = await launchChrome(t);
   const { id } = await browser.send('Extensions.loadUnpacked', { path: extension });
+  await eventually(async () => {
+    const { targetInfos } = await browser.send('Target.getTargets');
+    return targetInfos.some(t => t.type === 'service_worker' && t.url === `chrome-extension://${id}/background.js`);
+  }, 'the installed extension service worker');
   const page = await browser.page();
   await page.intercept(routes);
 
@@ -144,11 +155,30 @@ test('Unpacked extension', async t => {
     assert.equal(await text(page, 'word'), 'Maple');
     assert.equal(await text(page, 'context'), 'Maple leaves drift, then settle.');
     assert.equal(await text(page, 'count'), '1 / 15');
-    assert.equal(await label(page), 'Play');
+    assert.equal(await value(page, 'language'), 'it');
+    assert.equal(await label(page), 'Avvia');
+    assert.equal(await reader(page, root => root.getElementById('play').title), 'Avvia (Spazio)');
     assert.equal(await value(page, 'wpm'), '250');
     assert.equal(await red(page), 'true');
     assert.equal(await reader(page, root => root.getElementById('previous').disabled), true);
     await screenshot(page, 'reader-paused');
+    await click(page, 'options');
+    assert.equal(await reader(page, root => root.querySelector('#comma option:checked').text), '1,5×');
+    assert.equal(await text(page, 'studies'), 'Prove salvate');
+    await screenshot(page, 'reader-settings-it');
+    await page.command('Emulation.setDeviceMetricsOverride', {
+      width: 375, height: 812, deviceScaleFactor: 1, mobile: false
+    });
+    assert.ok(await reader(page, root => {
+      const dialog = root.querySelector('dialog');
+      return dialog.scrollWidth <= dialog.clientWidth;
+    }));
+    await screenshot(page, 'reader-narrow');
+    await page.command('Emulation.clearDeviceMetricsOverride');
+    await select(page, 'language', 'en');
+    assert.equal(await label(page), 'Play');
+    assert.equal(await reader(page, root => root.querySelector('#comma option:checked').text), '1.5×');
+    await click(page, 'options');
 
     await click(page, 'next');
     assert.equal(await text(page, 'word'), 'Lantern');
@@ -181,8 +211,7 @@ test('Unpacked extension', async t => {
 
     await browser.page();
     await eventually(async () => await label(page) === 'Resume', 'tab switch to pause playback');
-    await page.command('Page.bringToFront');
-    await eventually(() => page.evaluate('!document.hidden'), 'the article tab to become active');
+    await activate(page);
     assert.equal(await label(page), 'Resume');
     await press(page, 'Space');
     await click(page, 'options');
@@ -219,7 +248,7 @@ test('Unpacked extension', async t => {
     assert.equal(await text(page, 'word'), 'Maple');
     assert.equal(await label(page), 'Play');
     assert.equal(await red(page), 'false');
-    for (const [id, saved] of Object.entries({ wpm: '300', theme: 'dark', alignment: 'word', comma: '2.5', period: '1' })) {
+    for (const [id, saved] of Object.entries({ language: 'en', wpm: '300', theme: 'dark', alignment: 'word', comma: '2.5', period: '1' })) {
       assert.equal(await value(page, id), saved, `Saved #${id}`);
     }
 
@@ -238,6 +267,8 @@ test('Unpacked extension', async t => {
     await click(page, 'close');
     await closed(page);
     await openReader(page);
+    await click(page, 'options');
+    await select(page, 'language', 'it');
     await trigger(page);
     await closed(page);
   });
@@ -245,7 +276,7 @@ test('Unpacked extension', async t => {
   await t.test('Does not read listings or articles on other sites', async () => {
     await page.navigate(listing);
     await openReader(page);
-    assert.equal(await text(page, 'headline'), 'No article found');
+    assert.equal(await text(page, 'headline'), 'Nessun articolo trovato');
     assert.equal(await visible(page, 'notice'), true);
     assert.equal(await visible(page, 'play'), false);
     await click(page, 'close');
@@ -254,6 +285,73 @@ test('Unpacked extension', async t => {
     await page.navigate(otherSite);
     await trigger(page);
     assert.equal(await page.evaluate('document.querySelector("#rsvp-reader") === null'), true);
+  });
+
+  await t.test('Records settings only for the current run and starts a local reading check', async () => {
+    await page.navigate(article);
+    await openReader(page);
+    await click(page, 'options');
+    await select(page, 'alignment', 'word');
+    await select(page, 'wpm', '300');
+    await press(page, 'Space');
+    await click(page, 'options');
+    assert.equal(await label(page), 'Riprendi');
+    await select(page, 'language', 'en');
+    assert.equal(await label(page), 'Resume');
+    await select(page, 'language', 'it');
+    const before = await red(page);
+    await click(page, 'red');
+    await select(page, 'alignment', 'letter');
+    await select(page, 'wpm', '725');
+    await press(page, 'Space');
+    await press(page, 'ArrowUp');
+    await eventually(() => visible(page, 'summary'), 'reading check summary');
+    await select(page, 'effort', '3');
+    await click(page, 'slower');
+    assert.equal(await text(page, 'target'), '750 ppm');
+    assert.equal(await text(page, 'study'), 'Inizia la prova');
+    assert.equal(await label(page), 'Rileggi');
+    await screenshot(page, 'reading-check');
+
+    await click(page, 'study');
+    const { result } = await checkStudy(browser, id, headline, screenshot, async () => {
+      await eventually(async () => await label(page) === 'Replay', 'English in the open reader');
+      assert.equal(await text(page, 'target'), '750 wpm');
+      assert.equal(await text(page, 'study'), 'Open reading check');
+    });
+    assert.equal(result.shown, 15);
+    assert.equal(result.pauses, 1);
+    assert.equal(result.effort, 3);
+    assert.equal(result.finalWpm, 750);
+    assert.equal(result.initialSettings.wpm, 300);
+    assert.equal(result.initialSettings.language, 'it');
+    assert.equal(result.finalSettings.language, 'it');
+    assert.equal(String(result.initialSettings.red), before);
+    assert.equal(result.finalSettings.red, before !== 'true');
+    assert.equal(result.finalSettings.alignment, 'letter');
+    assert.deepEqual(result.changes.map(c => [c.key, c.value]), [
+      ['language', 'en'], ['language', 'it'],
+      ['red', before !== 'true'], ['alignment', 'letter'], ['wpm', 725], ['wpm', 750]
+    ]);
+    for (const change of result.changes) {
+      assert.ok(change.word >= 1 && change.word <= 15);
+      assert.ok(change.atMs >= 0 && change.atMs <= result.elapsedMs);
+    }
+    await activate(page);
+    await eventually(async () => await text(page, 'study') === 'Inizia la prova', 'deletion reflected in the reader');
+    await click(page, 'options');
+    await click(page, 'studies');
+    const libraryTab = await eventually(async () => {
+      const { targetInfos } = await browser.send('Target.getTargets');
+      return targetInfos.find(t => t.type === 'page' && t.url === `chrome-extension://${id}/study/index.html`);
+    }, 'saved checks from the reader settings');
+    const library = await browser.page(libraryTab.targetId);
+    await eventually(() => library.evaluate('document.querySelector("#library")?.checkVisibility()'), 'saved checks');
+    assert.equal(await library.evaluate('document.querySelectorAll("li").length'), 0);
+    await library.command('Page.close');
+    await activate(page);
+    await click(page, 'close');
+    await closed(page);
   });
 
   await t.test('Reads a public Il Post article', { skip: !liveArticle && 'Set RSVP_LIVE_URL to a public Il Post article' }, async () => {
