@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "RSVP Reader",
+  "description": "Read an article on Il Post one word at a time, at your own pace.",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Read with RSVP" },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "web_accessible_resources": [{
+    "matches": ["https://ilpost.it/*", "https://www.ilpost.it/*"],
+    "resources": ["reader/*", "engine/player.js", "adapters/ilpost.js"]
+  }]
+}

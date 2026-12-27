@@ -1,0 +1,33 @@
+# RSVP
+
+Progetto personale sulla lettura di una parola alla volta, con un punto di fissazione stabile e una lettera evidenziata facoltativa.
+
+**Domanda di partenza**  
+A quale ritmo riesco a leggere un testo, comprenderne i dettagli e ricordarne le idee principali il giorno dopo?
+
+## Stato del progetto
+
+RSVP Reader 0.1 runs as an unpacked Chrome extension on Il Post articles. It uses native JavaScript and browser APIs. No installation of packages or build step is required.
+
+1. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
+2. Click **Load unpacked** and select the [extension directory](extension/).
+3. Open an [article on Il Post](https://www.ilpost.it/2026/12/26/banane-sport-ciclismo-tennis-corsa/).
+4. Click **RSVP Reader** in the extensions menu, then press **Space**.
+
+See the [reader guide](docs/reader.md) for controls and session results. See [verification](docs/verification.md) for the test pyramid.
+
+## Materiali
+
+- [Dossier scientifico](docs/ricerca/Lettura_RSVP.pdf) · 12 pagine, con bibliografia commentata e collegamenti agli studi.
+- [Bibliografia](docs/ricerca/Bibliografia_RSVP.ris) · 42 riferimenti importabili in Zotero, Mendeley o EndNote.
+- [Prima prova proposta](docs/prima-prova.md) · confronto fra testo su pagina e lettura RSVP.
+
+## Ipotesi per un prototipo
+
+- Mostrare il testo su pagina oppure una parola per volta.
+- Consentire pausa, ripresa e ritorno alla frase precedente.
+- Separare il colore della lettera dalla posizione della parola.
+- Registrare il tempo trascorso e calcolare il ritmo effettivo, incluse le pause.
+- Confrontare velocità, comprensione immediata e ricordo differito.
+
+Le velocità 250, 300, 375, 500 e 750 parole al minuto provengono dal post di partenza. Sono impostazioni da esplorare, senza valore di soglie individuali.
