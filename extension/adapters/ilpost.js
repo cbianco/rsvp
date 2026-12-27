@@ -7,6 +7,11 @@ const excluded = `
   .widget, .related-posts, .leggi-anche
 `;
 
+function atBreak(node, direction) {
+  while (node?.nodeType === Node.TEXT_NODE && !node.data.trim()) node = node[direction];
+  return node?.localName === 'br';
+}
+
 function readBlocks(root) {
   if (!root || root.closest(hidden)) return [];
 
@@ -24,7 +29,9 @@ function readBlocks(root) {
     const visible = element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     if (!visible && getComputedStyle(element).display !== 'contents') return;
 
-    const block = element.matches('p, h2, h3, h4, h5, h6, li, blockquote') ||
+    const heading = element.matches('p > :is(strong, b):first-child') && !text.trim() &&
+      (atBreak(element.lastChild, 'previousSibling') || atBreak(element.nextSibling, 'nextSibling'));
+    const block = heading || element.matches('p, h2, h3, h4, h5, h6, li, blockquote') ||
       (element === root && element.localName === 'h1');
     if (block) flush();
     for (const child of element.childNodes) {
@@ -42,7 +49,7 @@ function readBlocks(root) {
 
 export function extractArticle(doc) {
   const body = doc.querySelector('main article #singleBody');
-  const paragraphs = readBlocks(body);
+  const paragraphs = readBlocks(body).filter(line => !/^https?:\/\/\S+$/i.test(line));
   if (!paragraphs.length) return null;
 
   const heading = body.closest('article').querySelector('h1');
