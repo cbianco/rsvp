@@ -47,6 +47,32 @@ export function runAdapterTests() {
       ]
     });
 
+    check('Standalone URLs', `
+      <main><article><div id="singleBody">
+        <p> https://example.test/watch?v=12 </p>
+        <p><a href="http://example.test/">http://example.test/</a></p>
+        <p>See https://example.test/ for details.</p>
+        <p><a href="https://example.test/watch?v=12">Watch the interview</a></p>
+      </div></article></main>`, {
+      title: '',
+      paragraphs: ['See https://example.test/ for details.', 'Watch the interview']
+    });
+
+    check('Bold paragraph headings', `
+      <main><article><div id="singleBody">
+        <p><strong>First race<br>
+        </strong>The race began.<br>Rain fell.</p>
+        <p> <b>Second race</b> <br>The sun came out.</p>
+        <p>The <strong>last race</strong><br>was close.</p>
+        <p><strong>Rain</strong> fell<br>again.</p>
+      </div></article></main>`, {
+      title: '',
+      paragraphs: [
+        'First race', 'The race began. Rain fell.', 'Second race', 'The sun came out.',
+        'The last race was close.', 'Rain fell again.'
+      ]
+    });
+
     check('No body', '<main><article><p>News card</p></article></main>', null);
     check('Hidden article', `
       <main><article aria-hidden="true"><div id="singleBody"><p>Text</p></div></article></main>`, null);
