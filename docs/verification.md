@@ -10,7 +10,7 @@ Run the following command at the project root.
 node --test
 ```
 
-The unit tests supply timestamps directly. They check word boundaries, focus letters, duration estimates, sentence jumps, paused time, replays, preference validation, and site selection.
+The unit tests supply timestamps directly. They check word boundaries, focus letters, duration estimates, sentence jumps, paused time, replays, preference validation, and site selection. They also cover language fallback, translation coverage, session settings, and each reading check phase. The recall tests distinguish a missed answer from a zero score and exercise the 24-hour boundary across a daylight saving change.
 
 The suite also checks the word count for every sequence of up to seven playback commands on two short texts. Run `node --test tests/word-count.test.js` to isolate this check. See [verify-rsvp-count](../.agents/skills/verify-rsvp-count/SKILL.md) for the bounds and how to replay a failure.
 
@@ -22,7 +22,7 @@ Set `CHROME_BIN` to the Chrome for Testing executable if the runner cannot find 
 node --test --test-name-pattern='Browser adapter' tests/chrome.mjs
 ```
 
-Chrome renders local fixtures. The adapter must preserve the order of article paragraphs, lists, and quotations. It must skip hidden text, advertisements, recommendations, and captions.
+Chrome renders local fixtures. The adapter must preserve the order of article paragraphs, lists, and quotations. It must skip hidden text, advertisements, recommendations, captions, and standalone HTTP links. Check that inline links retain their text. A bold heading followed by a line break must get its own navigation stop.
 
 ## 3. Check the installed extension
 
@@ -31,6 +31,8 @@ node tests/chrome.mjs
 ```
 
 The browser tests create temporary profiles. They use Chrome's private debugging pipe to load the unpacked extension and trigger its toolbar action. Chrome receives local HTML fixtures for the test URLs. The checks cover the dialog, playback, keyboard controls, tab switching, saved preferences, session results, and unsupported pages.
+
+The tests switch between Italian and English, check narrow windows, and verify that a language change preserves a draft. They start a check from the reader and reopen it from the saved list. Only the test tab's clock advances to the recall deadline. The tests verify that earlier answers stay hidden until recall, inspect the JSON download in memory, and delete the check.
 
 Set `RSVP_SCREENSHOTS` to a directory to save screenshots of the local fixtures. For example, run `RSVP_SCREENSHOTS=results node tests/chrome.mjs`.
 
